@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>DemoUpdate - Etruria Digitale</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+
+            margin: 0;
+            padding: 40px;
+
+            font-family:
+                Inter,
+                system-ui,
+                sans-serif;
+
+            background:
+                linear-gradient(135deg,
+                    #0f172a,
+                    #111827,
+                    #1e293b);
+
+            min-height: 100vh;
+
+            color: #f8fafc;
+        }
+
+        .container {
+
+            max-width: 1200px;
+
+            margin: auto;
+        }
+
+        h1 {
+
+            font-size: 42px;
+
+            font-weight: 700;
+
+            margin-bottom: 24px;
+
+            letter-spacing: -1px;
+        }
+
+        .controls {
+
+            margin-bottom: 24px;
+        }
+
+        button {
+
+            border: none;
+
+            background:
+                linear-gradient(135deg,
+                    #3b82f6,
+                    #2563eb);
+
+            color: white;
+
+            padding: 14px 28px;
+
+            border-radius: 14px;
+
+            font-size: 15px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                opacity 0.2s ease;
+
+            box-shadow:
+                0 10px 30px rgba(37, 99, 235, 0.35);
+        }
+
+        button:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 14px 40px rgba(37, 99, 235, 0.45);
+        }
+
+        button:active {
+
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+
+            opacity: 0.7;
+
+            cursor: not-allowed;
+        }
+
+        .table-wrapper {
+
+            overflow: hidden;
+
+            border-radius: 24px;
+
+            background:
+                rgba(255, 255, 255, 0.06);
+
+            backdrop-filter: blur(14px);
+
+            border:
+                1px solid rgba(255, 255, 255, 0.08);
+
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+        }
+
+        thead {
+
+            background:
+                rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+
+            text-align: left;
+
+            padding: 20px;
+
+            font-size: 13px;
+
+            text-transform: uppercase;
+
+            letter-spacing: 1px;
+
+            color: #94a3b8;
+        }
+
+        td {
+
+            padding: 18px 20px;
+
+            border-top:
+                1px solid rgba(255, 255, 255, 0.06);
+
+            transition:
+                background 0.2s ease;
+        }
+
+        tbody tr {
+
+            transition:
+                transform 0.15s ease,
+                background 0.2s ease;
+        }
+
+        tbody tr:hover {
+
+            background:
+                rgba(255, 255, 255, 0.04);
+
+            transform: scale(1.002);
+        }
+
+        .ok td:first-child {
+
+            color: #22c55e;
+
+            font-weight: 700;
+        }
+
+        .err td:first-child {
+
+            color: #ef4444;
+
+            font-weight: 700;
+        }
+
+        a {
+
+            color: #60a5fa;
+
+            text-decoration: none;
+
+            transition:
+                color 0.2s ease;
+        }
+
+        a:hover {
+
+            color: #93c5fd;
+        }
+
+        .status-pill {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            min-width: 64px;
+
+            padding: 6px 12px;
+
+            border-radius: 999px;
+
+            font-size: 13px;
+
+            font-weight: 700;
+        }
+
+        .ok .status-pill {
+
+            background:
+                rgba(34, 197, 94, 0.15);
+
+            color: #4ade80;
+        }
+
+        .err .status-pill {
+
+            background:
+                rgba(239, 68, 68, 0.15);
+
+            color: #f87171;
+        }
+
+        .loading {
+
+            text-align: center;
+
+            padding: 40px;
+
+            color: #94a3b8;
+        }
+
+        @media (max-width: 768px) {
+
+            body {
+
+                padding: 20px;
+            }
+
+            h1 {
+
+                font-size: 30px;
+            }
+
+            th,
+            td {
+
+                padding: 14px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>
+            DemoUpdate - EtruriaDigitale
+        </h1>
+
+        <div class="controls">
+
+            <button id="scanBtn">
+                Avvia scansione
+            </button>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table id="results">
+
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Dominio</th>
+                        <th>Titolo</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <script src="/static/app.js"></script>
+
+</body>
+
+</html>
