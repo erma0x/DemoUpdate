@@ -5,17 +5,54 @@ from urllib.parse import urlparse
 import re
 import unicodedata
 import requests
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from cachetools import TTLCache
 
 app = Flask(__name__)
+
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=["30 per minute"]
+)
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0"
 }
 
+ALLOWED_DOMAINS = {
+    "ermano.it",
+    "etruriadigitale.it",
+    "github.io"
+}
+
+cache = TTLCache(maxsize=256, ttl=300)  # 5 minuti
+
+def get_cache_key(url: str) -> str:
+    return url.strip().lower()
+
 TIMEOUT = 10
 MAX_THREADS = 10
 URLS_FILE = "urls.txt"
 
+def is_allowed_domain(url: str) -> bool:
+
+    try:
+        hostname = urlparse(url).hostname
+
+        if not hostname:
+            return False
+
+        hostname = hostname.lower()
+
+        return any(
+            hostname == d or hostname.endswith("." + d)
+            for d in ALLOWED_DOMAINS
+        )
+
+    except Exception:
+        return False
 
 def load_urls():
     try:
@@ -37,6 +74,32 @@ def fetch_title(url):
     if not original_url.startswith(("http://", "https://")):
         original_url = "https://" + original_url
 
+    # 🔒 WHITELIST DOMINI
+    if not is_allowed_domain(original_url):
+        return {
+            "url": original_url,
+            "domain": "-",
+            "title": "Blocked (domain not allowed)",
+            "status": "BLOCKED",
+            "success": False
+        }
+
+    # 🔒 SSRF CHECK
+    if not is_safe_url(original_url):
+        return {
+            "url": original_url,
+            "domain": "-",
+            "title": "Blocked (SSRF protection)",
+            "status": "BLOCKED",
+            "success": False
+        }
+
+    # 🧠 CACHE CHECK
+    cache_key = get_cache_key(original_url)
+
+    if cache_key in cache:
+        return cache[cache_key]
+
     try:
 
         response = requests.get(
@@ -46,12 +109,20 @@ def fetch_title(url):
             allow_redirects=True
         )
 
+        final_url = response.url
+
+        if not is_safe_url(final_url):
+            return {
+                "url": final_url,
+                "domain": "-",
+                "title": "Blocked redirect",
+                "status": "BLOCKED",
+                "success": False
+            }
+
         response.raise_for_status()
 
-        soup = BeautifulSoup(
-            response.text,
-            "html.parser"
-        )
+        soup = BeautifulSoup(response.text, "html.parser")
 
         raw_title = (
             soup.title.string
@@ -61,23 +132,32 @@ def fetch_title(url):
 
         title = clean_title(raw_title)
 
-        return {
-            "url": response.url,
-            "domain": urlparse(response.url).netloc,
+        result = {
+            "url": final_url,
+            "domain": urlparse(final_url).netloc,
             "title": title,
             "status": response.status_code,
             "success": True
         }
 
+        # 🧠 SALVA IN CACHE
+        cache[cache_key] = result
+
+        return result
+
     except Exception as e:
 
-        return {
+        result = {
             "url": original_url,
             "domain": "-",
             "title": str(e),
             "status": "ERR",
             "success": False
         }
+
+        cache[cache_key] = result
+
+        return result
 
 
 @app.route("/")
@@ -108,7 +188,10 @@ def clean_title(text: str) -> str:
 
     return text or "-"
 
+
+
 @app.route("/scan")
+@limiter.limit("10 per minute")
 def scan():
 
     urls = load_urls()
